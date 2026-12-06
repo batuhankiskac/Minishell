@@ -88,8 +88,8 @@ readline.supp         Valgrind suppressions for Readline
 
 ## Credits
 
-Most of the code was written by Batuhan Kıskaç. The commit history also shows contributions from
-**Ömer Faruk Kuzu** (a re-upload of project files in May 2025) and **melihgoz** (a quote-handling fix in June 2025).
+Most of the code was written by Batuhan Kıskaç. The commit history also shows a quote-handling fix by
+**melihgoz** (June 2025).
 
 ## License
 
