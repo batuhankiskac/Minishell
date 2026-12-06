@@ -1,72 +1,63 @@
 # Minishell
 
-Minishell is a simple Unix shell clone implemented in C, designed as a project for educational purposes. It provides an interactive command-line environment where users can execute built-in and external commands, manage environment variables, handle input/output redirections, command pipelines, and more—all using standard POSIX system calls.
+![Language: C](https://img.shields.io/badge/language-C-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![42 School](https://img.shields.io/badge/42-school%20project-black)
 
----
+A small bash-like Unix shell written in C: prompt, parsing, pipes, redirections, heredocs, expansion and built-ins.
+
+## About
+
+`minishell` is a 42 school project. The subject asks for a shell that behaves like bash for a defined subset of
+features: reading a command line with GNU Readline, splitting it into tokens, parsing it into commands, and
+executing them with the right file descriptors and environment.
 
 ## Features
 
-- **Interactive Command Prompt:**  
-  Continuously prompts the user for input, supporting multi-line editing and command history through GNU Readline.
+- **Interactive prompt** (`minishell> `) with history through GNU Readline.
+- **Built-in commands:** `cd`, `echo`, `env`, `exit`, `export`, `pwd`, `unset`.
+- **External commands** found through `$PATH` or run by explicit path.
+- **Pipes** (`|`) and **redirections**: `<`, `>`, `>>` and heredoc `<<`.
+- **Quoting and expansion:** single and double quotes, `$VAR` and `$?`.
+- **Signals:** `Ctrl+C` returns to a fresh prompt, `Ctrl+\` is ignored at the prompt, and `Ctrl+D` on an empty line
+  exits the shell. Signals also behave appropriately while a command or heredoc is running.
+- Written to the 42 Norm; a `readline.supp` Valgrind suppression file is included to ignore Readline's own leaks.
 
-- **Built-in Commands:**  
-  Supports several built-in shell commands:
-  - `cd` — Change directory
-  - `echo` — Print arguments to the terminal
-  - `env` — List environment variables
-  - `export` — Set environment variables
-  - `pwd` — Print working directory
-  - `unset` — Remove environment variables
-  - `exit` — Exit the shell
+## How it works
 
-- **External Command Execution:**  
-  Finds and executes binaries in the system’s `$PATH`, with argument parsing and environment support.
+The input line goes through a pipeline of separate stages, each in its own module under `src/`:
 
-- **Pipelines and Redirection:**  
-  - Supports chaining commands using `|` (pipes).
-  - Handles input `<`, output `>`, append `>>`, and heredoc `<<` redirections.
+1. `lexer/`: splits the line into tokens (words, pipes, redirection operators) while respecting quotes.
+2. `parser/`: validates syntax and builds a list of commands with their arguments and redirections.
+3. `expander/`: performs variable expansion (`$VAR`, `$?`) and quote removal on arguments and redirection targets.
+4. `exec/`: sets up heredocs, pipes and redirections, then runs built-ins or forks and `execve`s external commands.
+5. `env/` and `builtins/`: environment handling and the built-in commands.
 
-- **Variable Expansion:**  
-  Expands environment variables and special shell variables within arguments and redirections, mimicking standard shell expansion behavior.
+## Tech stack
 
-- **Signal Handling:**  
-  Gracefully handles signals like `SIGINT` (Ctrl+C) and `SIGQUIT` (Ctrl+\), ensuring an interactive and robust user experience.
+- C, compiled with `cc -Wall -Wextra -Werror`
+- GNU Readline, a personal `libft` (bundled in `libft/`)
+- Make
 
----
+## Build
 
-## Getting Started
+Requires a Unix-like system with the GNU Readline development headers installed (the Makefile includes
+`/usr/include/readline` and links with `-lreadline`).
 
-### Prerequisites
+```sh
+git clone https://github.com/batuhankiskac/Minishell.git
+cd Minishell
+make
+```
 
-- GCC or Clang compiler (supports C99 or later)
-- GNU Readline library
-- POSIX-compliant operating system (Linux, macOS, etc.)
-
-### Build Instructions
-
-1. **Clone the Repository:**
-   ```sh
-   git clone https://github.com/batuhankiskac/Minishell.git
-   cd Minishell
-   ```
-
-2. **Build Minishell:**
-   ```sh
-   make
-   ```
-
-   This will compile the project and output the `minishell` binary.
-
----
+This produces the `minishell` binary.
 
 ## Usage
 
-Start the shell by running:
 ```sh
 ./minishell
 ```
 
-You will see a `minishell>` prompt. Enter any supported command, e.g.:
 ```sh
 minishell> echo Hello, World!
 Hello, World!
@@ -76,32 +67,30 @@ Batuhan
 minishell> ls -l | grep minishell > result.txt
 ```
 
-- Use `Ctrl+D` to exit the shell.
-- Use `exit` command to quit.
+Use the `exit` command or `Ctrl+D` to quit.
 
----
+## Project structure
 
-## Project Structure
+```
+include/minishell.h   types and prototypes
+src/main/             entry point and the read-eval loop
+src/lexer/            tokenizer
+src/parser/           command and redirection parsing
+src/expander/         variable expansion and quote handling
+src/exec/             execution, pipes, redirections, heredocs, PATH lookup
+src/builtins/         cd, echo, env, exit, export, pwd, unset
+src/env/              environment storage and helpers
+src/signals/          signal handling
+src/utils/            cleanup, errors, wait helpers
+libft/                support library
+readline.supp         Valgrind suppressions for Readline
+```
 
-- `src/` — Source code organized by functional modules (main loop, built-ins, parser, executor, etc.)
-- `include/` — Header files and core structure definitions
-- `libft/` — Custom standard library implementation (as per 42 school convention)
-- `Makefile` — Build instructions
+## Credits
 
----
-
-## Contribution
-
-Contributions are welcome! If you want to improve Minishell:
-
-1. Fork the repository.
-2. Create your feature branch (`git checkout -b feature/YourFeature`).
-3. Commit your changes.
-4. Push to the branch (`git push origin feature/YourFeature`).
-5. Open a Pull Request describing your changes.
-
----
+Most of the code was written by Batuhan Kıskaç. The commit history also shows contributions from
+**Ömer Faruk Kuzu** (a re-upload of project files in May 2025) and **melihgoz** (a quote-handling fix in June 2025).
 
 ## License
 
-This project is for educational purposes and does not carry a specific license. If you wish to use the code, please contact the author or open an issue.
+Released under the [MIT License](LICENSE).
